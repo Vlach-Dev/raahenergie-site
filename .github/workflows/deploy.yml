@@ -37,5 +37,7 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+            *.md
+            *.rtf
             start-server.bat
             Start Server.command

@@ -8,16 +8,18 @@ window.addEventListener('scroll', () => {
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');
 
+function setMenu(open) {
+  hamburger.classList.toggle('active', open);
+  navLinks.classList.toggle('open', open);
+  hamburger.setAttribute('aria-expanded', open);
+}
+
 hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('active');
-  navLinks.classList.toggle('open');
+  setMenu(!navLinks.classList.contains('open'));
 });
 
 navLinks.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', () => {
-    hamburger.classList.remove('active');
-    navLinks.classList.remove('open');
-  });
+  link.addEventListener('click', () => setMenu(false));
 });
 
 // ===== SMOOTH ACTIVE NAV HIGHLIGHT =====
@@ -30,11 +32,11 @@ const observer = new IntersectionObserver((entries) => {
       navItems.forEach(a => a.style.color = '');
       const active = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
       if (active && !active.classList.contains('btn-nav')) {
-        active.style.color = '#f97316';
+        active.style.color = 'var(--orange)';
       }
     }
   });
-}, { threshold: 0.4 });
+}, { rootMargin: '-50% 0px -50% 0px' }); // doar secțiunea de pe mijlocul ecranului
 
 sections.forEach(s => observer.observe(s));
 
@@ -53,15 +55,9 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
 revealEls.forEach(el => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(24px)';
-  el.style.transition = 'opacity .5s ease, transform .5s ease';
+  el.classList.add('reveal-init');
   revealObserver.observe(el);
 });
-
-document.head.insertAdjacentHTML('beforeend', `
-  <style>.revealed { opacity: 1 !important; transform: none !important; }</style>
-`);
 
 // ===== CONTACT FORM (Formspree) =====
 const form = document.getElementById('contactForm');
@@ -82,8 +78,12 @@ form.addEventListener('submit', async e => {
 
     if (res.ok) {
       form.reset();
+      success.textContent = '✅ Mesajul a fost trimis! Te vom contacta în curând.';
       success.classList.add('show');
-      setTimeout(() => success.classList.remove('show'), 6000);
+      setTimeout(() => {
+        success.classList.remove('show');
+        success.textContent = '';
+      }, 6000);
     } else {
       alert('A apărut o eroare. Te rugăm să ne contactezi telefonic.');
     }
